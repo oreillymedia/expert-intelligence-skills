@@ -14,6 +14,8 @@ The repo is a **plugin marketplace** for Claude and Codex.
 
 | Category             | Skill                                                                                    | What it does                                                                                                 |
 | -------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Getting started      | [`apply-expert-intelligence`](plugins/apply-expert-intelligence)                         | Build a new skill or extend an existing one with expert knowledge for your daily work                        |
+| Getting started      | [`answer-with-experts`](plugins/answer-with-experts)                                     | Ground engineering and leadership answers in cited O'Reilly expert content                                   |
 | De-risk a decision   | [`create-decision-brief`](plugins/create-decision-brief)                                 | Turns a "should we?" into a memo-ready recommendation grounded in expert consensus                           |
 | De-risk a decision   | [`forecast-project-delivery`](plugins/forecast-project-delivery)                         | Pressure-tests a plan into realistic timelines and delivery risks                                            |
 | De-risk a decision   | [`assess-team-structure`](plugins/assess-team-structure)                                 | Diagnoses team structure problems against expert org-design frameworks                                       |

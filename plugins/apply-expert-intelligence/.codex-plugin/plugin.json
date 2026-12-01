@@ -1,0 +1,40 @@
+{
+  "name": "apply-expert-intelligence",
+  "version": "0.4.0",
+  "description": "Build a new skill or extend an existing one with expert knowledge for your daily work.",
+  "author": {
+    "name": "O'Reilly Media",
+    "url": "https://www.oreilly.com"
+  },
+  "homepage": "https://learning.oreilly.com/apidocs/mcp/expert/",
+  "repository": "https://github.com/oreillymedia/expert-intelligence-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "oreilly",
+    "expert-intelligence",
+    "citations",
+    "productivity"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Apply Expert Intelligence",
+    "shortDescription": "Build a new skill or extend an existing one with expert knowledge for your daily work.",
+    "longDescription": "Talk through your role and workflow, pick the spot where expert context adds the most value, and walk away with a working skill that brings cited O'Reilly expertise into that task.",
+    "developerName": "O'Reilly Media",
+    "category": "productivity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://learning.oreilly.com/expert-intelligence/",
+    "privacyPolicyURL": "https://www.oreilly.com/privacy.html",
+    "termsOfServiceURL": "https://www.oreilly.com/terms/",
+    "defaultPrompt": [
+      "How can I use O'Reilly Expert Intelligence in my day-to-day work? I'm not sure where to start.",
+      "My PR review skill gives generic feedback. Use O'Reilly Expert Intelligence to make it cite expert sources.",
+      "Build me a skill that uses the O'Reilly Expert MCP to prep my weekly architecture review."
+    ]
+  }
+}
