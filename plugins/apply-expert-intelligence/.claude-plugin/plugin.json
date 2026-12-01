@@ -1,0 +1,26 @@
+{
+  "name": "apply-expert-intelligence",
+  "displayName": "O'Reilly Expert Intelligence",
+  "version": "0.4.0",
+  "description": "Build a new skill or extend an existing one with expert knowledge for your daily work.",
+  "author": {
+    "name": "O'Reilly Media",
+    "url": "https://www.oreilly.com"
+  },
+  "homepage": "https://learning.oreilly.com/apidocs/mcp/expert/",
+  "repository": "https://github.com/oreillymedia/expert-intelligence-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "oreilly",
+    "expert-intelligence",
+    "citations",
+    "software architecture",
+    "technical advice",
+    "code review",
+    "security review",
+    "software development",
+    "productivity"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}
