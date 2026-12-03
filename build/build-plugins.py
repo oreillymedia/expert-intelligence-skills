@@ -13,6 +13,9 @@ that Claude Code's validator would flag as unknown fields).
 SKILL.md is copied from the source repo, with YAML frontmatter normalized when needed.
 Skill content is never edited by this script.
 The optional assets/ and references/ directories are copied recursively into each skill.
+Optional README.md and FEEDBACK.md files are copied alongside SKILL.md, including in the
+bundle. A source README.md also replaces the generated plugin README, with FEEDBACK.md
+copied beside it so the feedback instructions work from either location.
 test-cases.md stays in the source repo; it is not for public consumption. Re-running this
 script is idempotent, and it removes any test-cases.md left over from earlier runs.
 
@@ -36,7 +39,7 @@ TEMPLATE = BUILD_DIR / "plugin-readme.template.md"
 DEFAULT_SOURCE = Path.home() / "Projects/oreilly/orm-skill-creator/oreilly-created-skills/release-skills"
 
 MARKETPLACE_NAME = "expert-intelligence-skills"
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 AUTHOR = {"name": "O'Reilly Media", "url": "https://www.oreilly.com"}
 HOMEPAGE = "https://github.com/oreillymedia/expert-intelligence-skills"
 DOCUMENTATION_PAGE = "https://learning.oreilly.com/apidocs/mcp/expert/"
@@ -251,6 +254,34 @@ SKILLS = [
             "Sequence reading for a platform role.",
         ],
     },
+    {
+        "name": "answer-with-experts",
+        "display_name": "Answer with Experts",
+        "bucket": "Getting started",
+        "category": "productivity",
+        "capabilities": ["Interactive", "Read", "Write"],
+        "one_liner": "Ground engineering and leadership answers in cited O'Reilly expert content.",
+        "what_you_get": "Ask a judgment-call or trade-off question and get an answer backed by named O'Reilly experts, with links you can open and check, instead of generic advice from general knowledge.",
+        "prompts": [
+            "Should we adopt event sourcing for our order system?",
+            "My team just grew to 11 people and things feel slower. Should I split it?",
+            "Find me O'Reilly books and courses on Kubernetes security."
+        ]
+    },
+    {
+        "name": "apply-expert-intelligence",
+        "display_name": "Apply Expert Intelligence",
+        "bucket": "Getting started",
+        "category": "productivity",
+        "capabilities": ["Interactive", "Read", "Write"],
+        "one_liner": "Build a new skill or extend an existing one with expert knowledge for your daily work.",
+        "what_you_get": "Talk through your role and workflow, pick the spot where expert context adds the most value, and walk away with a working skill that brings cited O'Reilly expertise into that task.",
+        "prompts": [
+            "How can I use O'Reilly Expert Intelligence in my day-to-day work? I'm not sure where to start.",
+            "My PR review skill gives generic feedback. Use O'Reilly Expert Intelligence to make it cite expert sources.",
+            "Build me a skill that uses the O'Reilly Expert MCP to prep my weekly architecture review."
+        ]
+    },
 ]
 
 BUNDLE = {
@@ -445,6 +476,24 @@ def normalize_frontmatter(text: str, *, label: str) -> str:
     return opener + "---\n" + fixed + "---\n" + body
 
 
+def copy_optional_file(src: Path, destination: Path) -> None:
+    """Copy an optional source file, removing a stale generated copy if it is gone."""
+    if src.is_file():
+        shutil.copyfile(src, destination)
+    else:
+        destination.unlink(missing_ok=True)
+
+
+def write_plugin_docs(src: Path, plugin_root: Path, skill: dict, template: str) -> None:
+    """Prefer the source README verbatim; use the template when none is supplied."""
+    readme = src / "README.md"
+    if readme.is_file():
+        shutil.copyfile(readme, plugin_root / "README.md")
+    else:
+        (plugin_root / "README.md").write_text(render_plugin_readme(skill, template))
+    copy_optional_file(src / "FEEDBACK.md", plugin_root / "FEEDBACK.md")
+
+
 def copy_skill(src: Path, destination: Path) -> None:
     """Copy publishable skill content, refreshing supporting directories on each build."""
     destination.mkdir(parents=True, exist_ok=True)
@@ -452,6 +501,9 @@ def copy_skill(src: Path, destination: Path) -> None:
     skill_md = normalize_frontmatter((src / "SKILL.md").read_text(),
                                     label=f"{src.name}/SKILL.md")
     (destination / "SKILL.md").write_text(skill_md)
+
+    for filename in ("README.md", "FEEDBACK.md"):
+        copy_optional_file(src / filename, destination / filename)
 
     for directory in ("assets", "references"):
         target = destination / directory
@@ -492,7 +544,7 @@ def main() -> int:
         write_json(plugin_root / ".claude-plugin/plugin.json", claude_manifest(skill))
         write_json(plugin_root / ".codex-plugin/plugin.json", codex_manifest(skill))
         write_json(plugin_root / ".mcp.json", mcp_config())
-        (plugin_root / "README.md").write_text(render_plugin_readme(skill, template))
+        write_plugin_docs(src, plugin_root, skill, template)
         print(f"built plugins/{name}")
 
     bundle_root = REPO_ROOT / "plugins" / BUNDLE["name"]
