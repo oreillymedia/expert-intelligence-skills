@@ -1,0 +1,63 @@
+name: Build skill zips
+
+# Builds one zip per folder under plugins/ plus an all-skills zip,
+# and publishes them as assets on a rolling release with a stable URL.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "plugins/**"
+      - ".github/workflows/build-skill-zips.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-skill-zips
+  cancel-in-progress: true
+
+env:
+  RELEASE_TAG: skill-downloads
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Build zips
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+
+          # One zip per plugin. The plugin folder sits at the top level of
+          # the zip (no repo-main/ wrapper), e.g. answer-with-experts/SKILL.md
+          for dir in plugins/*/; do
+            name="$(basename "$dir")"
+            (cd plugins && zip -r -q "../dist/${name}.zip" "$name" \
+              -x "*/.git/*" "*/.DS_Store" "*/node_modules/*")
+            echo "Built dist/${name}.zip"
+          done
+
+          # Everything in one zip, for a "Download all skills" button
+          (cd plugins && zip -r -q "../dist/all-skills.zip" . \
+            -x "*/.git/*" "*/.DS_Store" "*/node_modules/*")
+          echo "Built dist/all-skills.zip"
+
+          ls -lh dist
+
+      - name: Publish to rolling release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          # Recreate the release so zips for removed plugins don't linger.
+          gh release delete "$RELEASE_TAG" --cleanup-tag --yes || true
+
+          gh release create "$RELEASE_TAG" dist/*.zip \
+            --title "Skill downloads" \
+            --notes "Automatically built from \`main\` (${GITHUB_SHA::7}). Do not edit by hand." \
+            --latest=false
